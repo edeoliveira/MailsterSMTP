@@ -1,28 +1,46 @@
-MailsterSMTP [ ![Download](https://api.bintray.com/packages/edeoliveira/maven/MailsterSMTP/images/download.svg?version=1.0.0) ](https://bintray.com/edeoliveira/maven/MailsterSMTP/1.0.0/link) [![Total alerts](https://img.shields.io/lgtm/alerts/g/edeoliveira/MailsterSMTP.svg?logo=lgtm&logoWidth=18)](https://lgtm.com/projects/g/edeoliveira/MailsterSMTP/alerts/) 
-[![Language grade: Java](https://img.shields.io/lgtm/grade/java/g/edeoliveira/MailsterSMTP.svg?logo=lgtm&logoWidth=18)](https://lgtm.com/projects/g/edeoliveira/MailsterSMTP/context:java)
+MailsterSMTP [![CodeQL](https://github.com/edeoliveira/MailsterSMTP/actions/workflows/codeql.yml/badge.svg)](https://github.com/edeoliveira/MailsterSMTP/actions/workflows/codeql.yml)
 ============
 
 A NIO SMTP server API written in Java
 
 This is notably used by the Mailster project (https://github.com/edeoliveira/Mailster)
 
-## Maven repository
+## Publishing and using the Maven package
+
+The Maven artifact is published to GitHub Packages at
+`https://maven.pkg.github.com/edeoliveira/MailsterSMTP`. To publish, create a
+GitHub personal access token (classic) with the `write:packages` scope and add
+credentials to `~/.m2/settings.xml` (use `read:packages` to download only):
+
+```xml
+<settings>
+    <servers>
+        <server>
+            <id>github</id>
+            <username>YOUR_GITHUB_USERNAME</username>
+            <password>YOUR_GITHUB_TOKEN</password>
+        </server>
+    </servers>
+</settings>
+```
+
+Publish version `1.0.1` with `mvn deploy`. To use the package, add the GitHub
+Packages repository and dependency to your Maven project:
 
 ```xml
 <repositories>
-	<repository>
-		<id>bintray-edeoliveira-maven</id>
-		<name>bintray</name>
-		<url>http://dl.bintray.com/edeoliveira/maven</url>
-	</repository>	   
+    <repository>
+        <id>github</id>
+        <url>https://maven.pkg.github.com/edeoliveira/MailsterSMTP</url>
+    </repository>
 </repositories>
-```
-## Dependency
 
-```xml
-   <dependency>
-        <groupId>org.mailster</groupId>
-        <artifactId>smtp-core</artifactId>        
-        <version>1.0.0</version>
-    </dependency>
+<dependency>
+    <groupId>org.mailster</groupId>
+    <artifactId>smtp-core</artifactId>
+    <version>1.0.1</version>
+</dependency>
 ```
+
+Consumers need a GitHub token with `read:packages` configured under the same
+`github` server ID in their Maven settings.

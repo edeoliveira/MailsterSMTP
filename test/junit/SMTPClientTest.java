@@ -3,9 +3,6 @@ package junit;
 import junit.framework.Test;
 import junit.framework.TestCase;
 import junit.framework.TestSuite;
-import org.columba.ristretto.message.Address;
-import org.columba.ristretto.smtp.SMTPException;
-import org.columba.ristretto.smtp.SMTPProtocol;
 import wiser.Wiser;
 
 import javax.activation.DataHandler;
@@ -15,11 +12,13 @@ import javax.mail.Transport;
 import javax.mail.internet.InternetAddress;
 import javax.mail.internet.MimeMessage;
 import javax.mail.util.ByteArrayDataSource;
-import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
-import java.io.IOException;
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
 import java.io.InputStream;
-import java.net.InetAddress;
+import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
+import java.net.Socket;
 import java.util.Properties;
 import java.util.Random;
 
@@ -155,33 +154,34 @@ public class SMTPClientTest extends TestCase
 
 	private void testCRLFEncodingMessage(String body, String charset) throws Exception
 	{
-		Address from = new Address("someone@somewhereelse.com");
-		Address to = new Address("anyone@anywhere.com");
-        
-		//Construct the protocol that is bound to the SMTP server
-        SMTPProtocol protocol = new SMTPProtocol("localhost", PORT);
-        
-        try {
-            // Open the port
-            protocol.openPort();
-            protocol.helo(InetAddress.getLocalHost());
-                        
-            // Setup from and recipient
-            protocol.mail(from);
-            protocol.rcpt(to);
-            
-            // Finally send the data
-            protocol.data(new ByteArrayInputStream(
-            		("Subject: hello\n\n"+body).getBytes(charset)));
-            
-            // And close the session
-            protocol.quit();
-            
-        } catch (IOException e1) {
-            System.err.println(e1.getLocalizedMessage());
-        } catch (SMTPException e1) {
-            System.err.println(e1.getMessage());
-        }
+		Socket socket = new Socket("localhost", PORT);
+		BufferedReader reader = new BufferedReader(
+			new InputStreamReader(socket.getInputStream(), "ISO-8859-1"));
+		BufferedWriter writer = new BufferedWriter(
+			new OutputStreamWriter(socket.getOutputStream(), "ISO-8859-1"));
+
+		try {
+			assertTrue(reader.readLine().startsWith("220"));
+			writer.write("HELO localhost\r\n");
+			writer.flush();
+			assertTrue(reader.readLine().startsWith("250"));
+			writer.write("MAIL FROM:<someone@somewhereelse.com>\r\n");
+			writer.flush();
+			assertTrue(reader.readLine().startsWith("250"));
+			writer.write("RCPT TO:<anyone@anywhere.com>\r\n");
+			writer.flush();
+			assertTrue(reader.readLine().startsWith("250"));
+			writer.write("DATA\r\n");
+			writer.flush();
+			assertTrue(reader.readLine().startsWith("354"));
+			writer.write("Subject: hello\r\n\r\n");
+			writer.write(body);
+			writer.write("\r\n.\r\n");
+			writer.flush();
+			assertTrue(reader.readLine().startsWith("250"));
+		} finally {
+			socket.close();
+		}
 	}
 	
 	public void testIso2022JPEightBitMessage() throws Exception 
