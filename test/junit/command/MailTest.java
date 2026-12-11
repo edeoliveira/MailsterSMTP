@@ -64,8 +64,31 @@ public class MailTest extends ServerTestCase
 		send("HELO foo.com");
 		expect("250");
 
+		// null reverse-path used by bounces (RFC 5321 4.5.5)
 		send("MAIL FROM: <>");
-		expect("553 <> Invalid email address");
+		expect("250 Ok");
+	}
+
+	public void testNullReversePathWithParameter() throws Exception
+	{
+		expect("220");
+
+		send("HELO foo.com");
+		expect("250");
+
+		send("MAIL FROM:<> SIZE=1000");
+		expect("250 Ok");
+	}
+
+	public void testUnclosedFromAddress() throws Exception
+	{
+		expect("220");
+
+		send("HELO foo.com");
+		expect("250");
+
+		send("MAIL FROM:<foo@bar.com");
+		expect("553 <<foo@bar.com> Invalid email address");
 	}
 
 	public void testEmptyEmailFromCommand() throws Exception

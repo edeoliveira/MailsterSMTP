@@ -26,7 +26,7 @@ abstract public class AbstractCommand implements Command
 	private static final String VALIDATE_EMAIL = "^[\\w!#$%&'*+/=?`{|}~^-]+(?:\\.[\\w!#$%&'*+/=?`{|}~^-]+)*@(localhost|(?:[a-zA-Z0-9-]+\\.)+[a-zA-Z]{2,6}$)";
 	private static final Pattern EMAIL_PATTERN = Pattern.compile(VALIDATE_EMAIL);
 
-	private String name;
+	private final String name;
 	private CommandHandler handler;
 	private static Map<String, HelpMessage> helpMessageMap = new HashMap<String, HelpMessage>();
 	
@@ -94,7 +94,7 @@ abstract public class AbstractCommand implements Command
 	
 	protected boolean isValidEmailAddress(String address)
 	{
-		if (address.length() == 0)
+		if (address.isEmpty())
 			return false;
 
 		return EMAIL_PATTERN.matcher(address).matches();
@@ -112,7 +112,7 @@ abstract public class AbstractCommand implements Command
 	
 	protected String[] getArgs(String commandString)
 	{
-		List<String> strings = new ArrayList<String>();
+		List<String> strings = new ArrayList<>();
 		StringTokenizer st = new StringTokenizer(commandString);
 		
 		while (st.hasMoreTokens())
@@ -124,8 +124,10 @@ abstract public class AbstractCommand implements Command
 	protected String extractEmailAddress(String args, int subcommandOffset)
 	{
 		String address = args.substring(subcommandOffset).trim();
-		if (address.indexOf('<') == 0)
-			address = address.substring(1, address.indexOf('>'));
+		int end = address.indexOf('>');
+		// an unclosed "<" is left as is so validation rejects it instead of throwing
+		if (address.indexOf('<') == 0 && end > 0)
+			address = address.substring(1, end);
 		
 		return address;
 	}

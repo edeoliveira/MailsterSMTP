@@ -52,7 +52,9 @@ public class MailCommand extends AbstractCommand
 			}
 
 			String emailAddress = extractEmailAddress(args, 5);
-			if (isValidEmailAddress(emailAddress))
+			// RFC 5321 4.1.2 & 4.5.5: "<>" is the null reverse-path bounces/DSNs must use, valid for MAIL FROM only
+			boolean nullReversePath = args.substring(5).trim().startsWith("<>");
+			if (nullReversePath || isValidEmailAddress(emailAddress))
 			{
 				try
 				{
