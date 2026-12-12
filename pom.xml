@@ -27,7 +27,7 @@
 
 	<groupId>org.mailster</groupId>
     <artifactId>smtp-core</artifactId>
-    <version>1.0.2</version>
+    <version>1.0.3</version>
     <name>Mailster SMTP Core</name>
     <packaging>jar</packaging>
 
@@ -93,8 +93,6 @@
     </distributionManagement>
 
     <build>
-        <sourceDirectory>src</sourceDirectory>
-        <testSourceDirectory>test</testSourceDirectory>
         <testResources>
             <testResource>
                 <directory>test</directory>
@@ -111,7 +109,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
-				<version>3.14.1</version>
+                <version>3.16.0</version>
                 <configuration>
                     <source>1.8</source>
                     <target>1.8</target>
@@ -123,7 +121,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-resources-plugin</artifactId>
-				<version>3.3.1</version>
+                <version>3.5.0</version>
                 <configuration>
                     <encoding>UTF-8</encoding>
                 </configuration>
@@ -132,7 +130,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-assembly-plugin</artifactId>
-                <version>3.7.1</version>
+                <version>3.8.0</version>
                 <configuration>
                     <appendAssemblyId>true</appendAssemblyId>
                     <descriptors>
