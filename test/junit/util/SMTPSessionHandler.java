@@ -11,7 +11,7 @@ import org.apache.mina.core.session.IoSession;
  */
 public class SMTPSessionHandler extends IoHandlerAdapter
 {
-    private String hostName;
+    private final String hostName;
     
     public SMTPSessionHandler(String hostName)
     {
@@ -26,7 +26,7 @@ public class SMTPSessionHandler extends IoHandlerAdapter
     }
 
     @Override
-    public void sessionIdle(IoSession session, IdleStatus status) throws Exception
+    public void sessionIdle(IoSession session, IdleStatus status)
     {
         System.out.println("Session idled !!!");
     }
@@ -72,7 +72,7 @@ public class SMTPSessionHandler extends IoHandlerAdapter
     public void exceptionCaught( IoSession session, Throwable cause )
     {
     	cause.printStackTrace();
-        session.close(false);
+        session.closeOnFlush();
     }
     
     /**

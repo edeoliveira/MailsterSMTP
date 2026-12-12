@@ -1,9 +1,5 @@
 package org.mailster.smtp.core;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.concurrent.atomic.AtomicInteger;
-
 import org.apache.mina.core.buffer.BufferDataException;
 import org.apache.mina.core.service.IoHandlerAdapter;
 import org.apache.mina.core.session.IdleStatus;
@@ -19,6 +15,10 @@ import org.mailster.smtp.core.commands.CommandHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.concurrent.atomic.AtomicInteger;
+
 /**
  * The IoHandler that handles a connection. This class
  * passes most of it's responsibilities off to the
@@ -30,20 +30,17 @@ public class SMTPConnectionHandler extends IoHandlerAdapter
 {
 	// Session objects
 	public static final String CONTEXT_ATTRIBUTE = SMTPConnectionHandler.class.getName() + ".ctx";
-
 	private static final Logger LOG = LoggerFactory.getLogger(SMTPConnectionHandler.class);
 
-	private SMTPServerConfig config;
-	
-	private CommandHandler commandHandler;
-	
-	private DeliveryHandlerFactory factory;
+	private final SMTPServerConfig config;
+	private final CommandHandler commandHandler;
+	private final DeliveryHandlerFactory factory;
 
 	/**
 	 * A thread safe variable that represents the number
 	 * of active connections.
 	 */
-	private AtomicInteger numberOfConnections = new AtomicInteger(0);
+	private final AtomicInteger numberOfConnections = new AtomicInteger(0);
 	
 	public SMTPConnectionHandler(SMTPServerConfig cfg, CommandHandler handler,
 			DeliveryHandlerFactory factory)
@@ -117,19 +114,19 @@ public class SMTPConnectionHandler extends IoHandlerAdapter
 			{
 				sendResponse(session, "450 Problem when connecting. Please try again later.");
 			}
-			catch (IOException e) {}
+			catch (IOException ignored) {}
 
 			if (LOG.isDebugEnabled())
 				LOG.debug("Error on session creation", e1);
 
-			session.close(false);
+			session.closeOnFlush();
 		}
 	}
 
 	/**
 	 * Session closed.
 	 */
-	public void sessionClosed(IoSession session) throws Exception
+	public void sessionClosed(IoSession session)
 	{
 		updateNumberOfConnections(-1);
 	}
@@ -143,12 +140,12 @@ public class SMTPConnectionHandler extends IoHandlerAdapter
 		{
 			sendResponse(session, "421 Timeout waiting for data from client.");
 		}
-		catch (IOException ioex)
+		catch (IOException ignored)
 		{
 		}
 		finally
 		{
-			session.close(false);
+			session.closeOnFlush();
 		}
 	}
 
@@ -179,13 +176,13 @@ public class SMTPConnectionHandler extends IoHandlerAdapter
 				sendResponse(session, "450 Problem attempting to execute commands. Please try again later.");
 			}
 		}
-		catch (IOException e)
+		catch (IOException ignored)
 		{
 		}
 		finally
 		{
 			if (fatal)
-				session.close(false);
+				session.closeOnFlush();
 		}
 	}
 
@@ -259,6 +256,6 @@ public class SMTPConnectionHandler extends IoHandlerAdapter
 		
 		SMTPContext minaCtx = (SMTPContext) session.getAttribute(CONTEXT_ATTRIBUTE);
 		if (!minaCtx.getSMTPState().isActive())
-			session.close(false);
+			session.closeOnFlush();
 	}
 }
