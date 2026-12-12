@@ -24,7 +24,7 @@ credentials to `~/.m2/settings.xml` (use `read:packages` to download only):
 </settings>
 ```
 
-Publish version `1.0.1` with `mvn deploy`. To use the package, add the GitHub
+Publish version `1.0.2` with `mvn deploy`. To use the package, add the GitHub
 Packages repository and dependency to your Maven project:
 
 ```xml
@@ -38,7 +38,7 @@ Packages repository and dependency to your Maven project:
 <dependency>
     <groupId>org.mailster</groupId>
     <artifactId>smtp-core</artifactId>
-    <version>1.0.1</version>
+    <version>1.0.2</version>
 </dependency>
 ```
 
